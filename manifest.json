@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.rlimapro.omaload",
+  "name": "Omaload",
+  "version": "1.0.0",
+  "author": "rlimapro",
+  "description": "Minimal system stats: CPU, GPU, RAM and disk at a glance, as four live dials that change color when the load is heavy for your machine, in the theme's own colors.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Omaload",
+    "description": "A gauge that colors under lasting load; click for the dials",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "colorIcon": true,
+      "showDisk": true
+    },
+    "schema": [
+      { "key": "colorIcon", "type": "boolean", "label": "Color the bar icon under lasting load", "defaultValue": true },
+      { "key": "showDisk", "type": "boolean", "label": "Show the disk dial", "defaultValue": true }
+    ]
+  },
+  "license": "MIT"
+}

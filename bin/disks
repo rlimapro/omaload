@@ -1,0 +1,41 @@
+#!/bin/bash
+# Lists the mounted local filesystems and how full they are. Reads only; one
+# tab-separated line each, sizes in bytes:
+#
+#   <source> <type> <used> <available> <external: 0 or 1> <mount point>
+#
+# external: on USB or other removable media. Which ones to show is decided in
+# Load.js. SENSORS_ROOT points it at another /sys, for the tests.
+
+shopt -s nullglob
+sys=${SENSORS_ROOT:-}/sys
+
+# The drive under a partition, through LUKS, LVM and RAID.
+external() {
+  local name path slaves
+  [[ $1 == /dev/* ]] || return 1
+  name=$(readlink -f -- "$1"); name=${name##*/}
+  for _ in 1 2 3 4 5 6; do
+    slaves=("$sys/class/block/$name/slaves/"*)
+    (( ${#slaves[@]} )) || break
+    name=${slaves[0]##*/}
+  done
+  path=$(readlink -f -- "$sys/class/block/$name") || return 1
+  [[ $path == */usb[0-9]* ]] && return 0
+  [[ $(cat -- "$path/removable" "$path/../removable" 2>/dev/null) == *1* ]]
+}
+
+# -l leaves network filesystems alone, so a server that's away can't stall it.
+timeout 5 df -l -B1 --output=source,fstype,used,avail,target 2>/dev/null | while read -r source type used avail target; do
+  [[ $used =~ ^[0-9]+$ && $avail =~ ^[0-9]+$ ]] || continue
+  # df sees one dataset of a ZFS pool; the pool's own figures count them all.
+  if [[ $type == zfs ]] && command -v zfs >/dev/null; then
+    source=${source%%/*}
+    read -r pool_used pool_avail < <(timeout 5 zfs list -Hp -o used,avail -- "$source" 2>/dev/null)
+    [[ $pool_used =~ ^[0-9]+$ && $pool_avail =~ ^[0-9]+$ ]] && used=$pool_used avail=$pool_avail
+  fi
+  out=0
+  external "$source" && out=1
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$source" "$type" "$used" "$avail" "$out" "$target"
+done
+exit 0

@@ -1,0 +1,23 @@
+{
+  "title": "Sistema",
+  "name.cpu": "CPU",
+  "name.gpu": "GPU",
+  "name.memory": "RAM",
+  "name.disk": "Disco",
+  "name.system": "Sistema",
+  "status.calm": "Tudo tranquilo",
+  "status.cpu.busy": "CPU trabalhando pesado",
+  "status.cpu.maxed": "CPU no limite",
+  "status.cpu.hot": "CPU esquentando",
+  "status.gpu.busy": "GPU trabalhando pesado",
+  "status.gpu.maxed": "GPU no limite",
+  "status.gpu.hot": "GPU esquentando",
+  "status.memory.busy": "Memória ficando apertada",
+  "status.memory.maxed": "Memória quase cheia",
+  "status.disk.busy": "Disco enchendo",
+  "status.disk.maxed": "Disco quase cheio",
+  "detail.temperature": "%1 °C",
+  "detail.free": "%1 de %2 %3 livres",
+  "detail.asleep": "em repouso",
+  "action.details": "Abrir o btop"
+}

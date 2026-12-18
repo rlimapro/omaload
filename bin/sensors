@@ -1,0 +1,51 @@
+#!/bin/bash
+# Finds the files to read this machine's temperatures and graphics load from.
+# hwmon and card numbers change between boots, and cards can be plugged in.
+# Reads only; prints one tab-separated line per sensor:
+#
+#   cpu <temperature file> <limit in millidegrees>
+#   gpu <busy|idle|nvidia> <power state file> <load file> <temperature file> <limit> <vendor id> <PCI slot>
+#
+# busy: the file holds a percentage. idle: it counts milliseconds asleep.
+# nvidia: there is no file, the widget asks nvidia-smi.
+# SENSORS_ROOT points it at another /sys, for the tests.
+
+shopt -s nullglob
+sys=${SENSORS_ROOT:-}/sys
+
+value() { [[ -r $1 ]] && read -r REPLY <"$1" && printf '%s' "$REPLY"; }
+first() { local f; for f in "$@"; do [[ -r $f ]] && { printf '%s' "$f"; return; }; done; }
+
+for want in k10temp zenpower coretemp cpu_thermal; do
+  for dir in "$sys"/class/hwmon/hwmon*; do
+    [[ $(value "$dir/name") == "$want" && -r $dir/temp1_input ]] || continue
+    printf 'cpu\t%s\t%s\n' "$dir/temp1_input" "$(value "$dir/temp1_crit")"
+    break 2
+  done
+done
+
+for card in "$sys"/class/drm/card*; do
+  [[ ${card##*/} =~ ^card[0-9]+$ ]] || continue
+  device=$card/device
+  power=$(first "$device/power/runtime_status")
+  temperature=$(first "$device"/hwmon/hwmon*/temp1_input)
+  limit=
+  [[ -n $temperature ]] && limit=$(value "${temperature%_input}_crit")
+  kind=
+  load=$(first "$device/gpu_busy_percent")
+  if [[ -n $load ]]; then
+    kind=busy
+  else
+    load=$(first "$card/gt/gt0/rc6_residency_ms" "$card/power/rc6_residency_ms" "$device/tile0/gt0/gtidle/idle_residency_ms")
+    if [[ -n $load ]]; then
+      kind=idle
+    elif [[ $(value "$device/vendor") == 0x10de ]] && command -v nvidia-smi >/dev/null; then
+      kind=nvidia
+    fi
+  fi
+  [[ -n $kind ]] && {
+    slot=$(readlink -f -- "$device")
+    printf 'gpu\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$kind" "$power" "$load" "$temperature" "$limit" "$(value "$device/vendor")" "${slot##*/}"
+  }
+done
+exit 0
