@@ -1,5 +1,7 @@
 # Omaload
 
+![Omaload at rest, under load, and with several graphics cards and disks](preview.png)
+
 Minimal system stats for the Omarchy bar: CPU, GPU, RAM and disk at a glance, as four live
 dials. No process list, no network, no graphs: just how hard the machine is working, and a
 color when it's a lot.
