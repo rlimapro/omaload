@@ -12,7 +12,7 @@ color when it's a lot.
 - **Several disks or graphics cards** share a dial as arcs inside one another, each with
   its own color. The figure is the worst one's; they are never added up, since a full
   system disk beside an empty one is still a full disk.
-- **In the theme's colors**, live. Some themes have a yellow that isn't yellow, or a red
+- **Adapts to every theme**, live. Some themes have a yellow that isn't yellow, or a red
   next to their accent, so the colors are checked to tell apart and mixed when they don't.
 - **The bar icon** stays quiet until load has lasted ten seconds, then takes the color.
 - Built from the shell's own panel, header and buttons, so it looks and moves like the

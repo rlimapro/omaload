@@ -4,7 +4,7 @@
   "name": "Omaload",
   "version": "1.0.0",
   "author": "rlimapro",
-  "description": "Minimal system stats: CPU, GPU, RAM and disk at a glance, as four live dials that change color when the load is heavy for your machine, in the theme's own colors.",
+  "description": "Minimal system stats: CPU, GPU, RAM and disk at a glance. Four live dials that adapt to every theme and change color when the load is heavy for your machine.",
   "kinds": [
     "bar-widget"
   ],
